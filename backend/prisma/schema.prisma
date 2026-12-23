@@ -1,0 +1,247 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ENUMS
+
+enum PlayerRole {
+  BATTER
+  BOWLER
+  ALL_ROUNDER
+  WICKET_KEEPER
+}
+
+enum RoomStatus {
+  WAITING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ParticipantRole {
+  HOST
+  PLAYER
+  SPECTATOR
+}
+
+enum ParticipantStatus {
+  ACTIVE
+  DISCONNECTED
+  LEFT
+}
+
+enum AuctionStatus {
+  DRAFT
+  LIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum LotStatus {
+  PENDING
+  LIVE
+  SOLD
+  UNSOLD
+  WITHDRAWN
+}
+
+// USER ACCOUNTS
+
+model User {
+  id           String @id @default(cuid())
+  username     String @unique
+  email        String @unique
+  passwordHash String
+
+  createdRooms   AuctionRoom[]     @relation("RoomHost")
+  participations RoomParticipant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// IPL FRANCHISES
+
+model Franchise {
+  id        String  @id @default(cuid())
+  name      String
+  shortName String
+  slug      String  @unique
+  logoUrl   String?
+
+  participants RoomParticipant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// PLAYER DATABASE
+
+model Player {
+  id      String     @id @default(cuid())
+  name    String
+  country String
+  role    PlayerRole
+
+  battingStyle String?
+  bowlingStyle String?
+  dateOfBirth  DateTime?
+  isOverseas   Boolean   @default(false)
+  imageUrl     String?
+
+  auctionLots AuctionLot[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+  @@index([role])
+}
+
+// MULTIPLAYER ROOMS
+
+model AuctionRoom {
+  id   String @id @default(cuid())
+  name String
+  code String @unique
+
+  hostId String
+  host   User   @relation("RoomHost", fields: [hostId], references: [id])
+
+  status          RoomStatus @default(WAITING)
+  maxParticipants Int        @default(10)
+  isPrivate       Boolean    @default(false)
+
+  participants RoomParticipant[]
+  auction      Auction?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([hostId])
+  @@index([status])
+}
+
+// USERS PARTICIPATING IN ROOMS
+
+model RoomParticipant {
+  id String @id @default(cuid())
+
+  roomId      String
+  userId      String
+  franchiseId String?
+
+  room      AuctionRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id])
+  franchise Franchise?  @relation(fields: [franchiseId], references: [id])
+
+  role   ParticipantRole   @default(PLAYER)
+  status ParticipantStatus @default(ACTIVE)
+
+  purseRemaining Int @default(0)
+
+  bids         Bid[]
+  squadPlayers SquadPlayer[]
+
+  joinedAt DateTime @default(now())
+
+  @@unique([roomId, userId])
+  @@unique([roomId, franchiseId])
+  @@index([userId])
+}
+
+// AUCTION CONFIGURATION
+
+model Auction {
+  id     String @id @default(cuid())
+  roomId String @unique
+
+  room AuctionRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  status AuctionStatus @default(DRAFT)
+
+  pursePerTeam       Int
+  minSquadSize       Int
+  maxSquadSize       Int
+  maxOverseasPlayers Int
+
+  bidTimerSeconds Int
+  minBidIncrement Int
+
+  currentLotNumber Int?
+
+  lots AuctionLot[]
+
+  startedAt   DateTime?
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// PLAYER ENTRIES IN AN AUCTION
+
+model AuctionLot {
+  id String @id @default(cuid())
+
+  auctionId String
+  playerId  String
+
+  auction Auction @relation(fields: [auctionId], references: [id], onDelete: Cascade)
+  player  Player  @relation(fields: [playerId], references: [id])
+
+  lotNumber Int
+  basePrice Int
+
+  status     LotStatus @default(PENDING)
+  finalPrice Int?
+
+  bids       Bid[]
+  squadEntry SquadPlayer?
+
+  @@unique([auctionId, lotNumber])
+  @@unique([auctionId, playerId])
+  @@index([status])
+}
+
+// BIDDING HISTORY
+
+model Bid {
+  id String @id @default(cuid())
+
+  lotId    String
+  bidderId String
+
+  lot    AuctionLot      @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  bidder RoomParticipant @relation(fields: [bidderId], references: [id])
+
+  amount    Int
+  createdAt DateTime @default(now())
+
+  @@index([lotId, createdAt])
+  @@index([bidderId])
+}
+
+// PURCHASED PLAYERS / SQUADS
+
+model SquadPlayer {
+  id String @id @default(cuid())
+
+  auctionLotId  String @unique
+  participantId String
+
+  auctionLot  AuctionLot      @relation(fields: [auctionLotId], references: [id], onDelete: Cascade)
+  participant RoomParticipant @relation(fields: [participantId], references: [id])
+
+  purchasedPrice Int
+  acquiredAt     DateTime @default(now())
+
+  @@index([participantId])
+}
