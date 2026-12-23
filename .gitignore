@@ -33,3 +33,5 @@ Thumbs.db
 # Prisma
 backend/prisma/*.db
 backend/prisma/*.db-journal
+
+backend/prisma/schema.backup.prisma
