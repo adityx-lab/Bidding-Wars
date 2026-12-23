@@ -1,13 +1,12 @@
-// Default zero-config SQLite schema for instant local development.
-// For PostgreSQL in production, swap with prisma/schema.postgresql.prisma
-// and point DATABASE_URL to your PostgreSQL instance (see docker-compose.yml).
+// Production PostgreSQL schema.
+// Usage: cp prisma/schema.postgresql.prisma prisma/schema.prisma && npx prisma generate && npx prisma db push
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -17,8 +16,8 @@ model Player {
   country               String
   countryCode           String
   isOverseas            Boolean      @default(false)
-  role                  String       // BAT | BOWL | AR | WK
-  auctionSet            String       // M1 | M2 | BA1 | WK1 | AR1 | FA1 | SP1 | UC1
+  role                  String
+  auctionSet            String
   battingStyle          String
   bowlingStyle          String
   basePriceLakhs        Int
@@ -41,7 +40,7 @@ model Room {
   id              String        @id @default(cuid())
   code            String        @unique
   name            String
-  status          String        @default("LOBBY") // LOBBY | LIVE | PAUSED | RTM | ROUND_COMPLETE | COMPLETED
+  status          String        @default("LOBBY")
   currentRound    Int           @default(1)
   purseLakhs      Int           @default(10000)
   minSquad        Int           @default(11)
@@ -50,7 +49,7 @@ model Room {
   bidTimerSeconds Int           @default(15)
   rtmEnabled      Boolean       @default(true)
   rtmCardsPerTeam Int           @default(1)
-  poolMode        String        @default("QUICK") // QUICK | FULL
+  poolMode        String        @default("QUICK")
   maxFranchises   Int           @default(8)
   isPublic        Boolean       @default(true)
   hostToken       String
@@ -74,7 +73,7 @@ model Franchise {
   ownerName      String
   sessionToken   String       @unique
   isBot          Boolean      @default(false)
-  botPersonality String?      // AGGRESSIVE | BALANCED | VALUE_HUNTER | YOUTH_FOCUSED
+  botPersonality String?
   isConnected    Boolean      @default(true)
   isReady        Boolean      @default(false)
   isHost         Boolean      @default(false)
@@ -96,7 +95,7 @@ model AuctionLot {
   player             Player     @relation(fields: [playerId], references: [id], onDelete: Cascade)
   orderIndex         Int
   round              Int        @default(1)
-  status             String     @default("UPCOMING") // UPCOMING | ACTIVE | SOLD | UNSOLD
+  status             String     @default("UPCOMING")
   currentBidLakhs    Int        @default(0)
   winningFranchiseId String?
   winningFranchise   Franchise? @relation("WinningFranchise", fields: [winningFranchiseId], references: [id], onDelete: SetNull)
@@ -115,7 +114,7 @@ model Bid {
   franchiseId String
   franchise   Franchise  @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
   amountLakhs Int
-  type        String     @default("NORMAL") // NORMAL | JUMP | RTM_INVOKE | RTM_COUNTER | RTM_MATCH
+  type        String     @default("NORMAL")
   createdAt   DateTime   @default(now())
 
   @@index([lotId, createdAt])
