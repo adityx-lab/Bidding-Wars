@@ -1,0 +1,135 @@
+// Default zero-config SQLite schema for instant local development.
+// For PostgreSQL in production, swap with prisma/schema.postgresql.prisma
+// and point DATABASE_URL to your PostgreSQL instance (see docker-compose.yml).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id                    String       @id @default(cuid())
+  name                  String       @unique
+  country               String
+  countryCode           String
+  isOverseas            Boolean      @default(false)
+  role                  String       // BAT | BOWL | AR | WK
+  auctionSet            String       // M1 | M2 | BA1 | WK1 | AR1 | FA1 | SP1 | UC1
+  battingStyle          String
+  bowlingStyle          String
+  basePriceLakhs        Int
+  overallRating         Int
+  age                   Int
+  isCapped              Boolean      @default(true)
+  matches               Int
+  runs                  Int
+  strikeRate            Float
+  average               Float
+  wickets               Int
+  economy               Float
+  bestBowling           String?
+  highlight             String?
+  previousFranchiseCode String?
+  lots                  AuctionLot[]
+}
+
+model Room {
+  id              String        @id @default(cuid())
+  code            String        @unique
+  name            String
+  status          String        @default("LOBBY") // LOBBY | LIVE | PAUSED | RTM | ROUND_COMPLETE | COMPLETED
+  currentRound    Int           @default(1)
+  purseLakhs      Int           @default(10000)
+  minSquad        Int           @default(11)
+  maxSquad        Int           @default(18)
+  maxOverseas     Int           @default(8)
+  bidTimerSeconds Int           @default(15)
+  rtmEnabled      Boolean       @default(true)
+  rtmCardsPerTeam Int           @default(1)
+  poolMode        String        @default("QUICK") // QUICK | FULL
+  maxFranchises   Int           @default(8)
+  isPublic        Boolean       @default(true)
+  hostToken       String
+  currentLotId    String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  franchises      Franchise[]
+  lots            AuctionLot[]
+  chatMessages    ChatMessage[]
+}
+
+model Franchise {
+  id             String       @id @default(cuid())
+  roomId         String
+  room           Room         @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  code           String
+  name           String
+  shortName      String
+  primaryColor   String
+  secondaryColor String
+  ownerName      String
+  sessionToken   String       @unique
+  isBot          Boolean      @default(false)
+  botPersonality String?      // AGGRESSIVE | BALANCED | VALUE_HUNTER | YOUTH_FOCUSED
+  isConnected    Boolean      @default(true)
+  isReady        Boolean      @default(false)
+  isHost         Boolean      @default(false)
+  purseLeftLakhs Int
+  rtmCardsLeft   Int          @default(1)
+  joinedAt       DateTime     @default(now())
+  wonLots        AuctionLot[] @relation("WinningFranchise")
+  bids           Bid[]
+
+  @@unique([roomId, code])
+  @@index([roomId])
+}
+
+model AuctionLot {
+  id                 String     @id @default(cuid())
+  roomId             String
+  room               Room       @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  playerId           String
+  player             Player     @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  orderIndex         Int
+  round              Int        @default(1)
+  status             String     @default("UPCOMING") // UPCOMING | ACTIVE | SOLD | UNSOLD
+  currentBidLakhs    Int        @default(0)
+  winningFranchiseId String?
+  winningFranchise   Franchise? @relation("WinningFranchise", fields: [winningFranchiseId], references: [id], onDelete: SetNull)
+  bidCount           Int        @default(0)
+  soldViaRtm         Boolean    @default(false)
+  soldAt             DateTime?
+  bids               Bid[]
+
+  @@index([roomId, orderIndex])
+}
+
+model Bid {
+  id          String     @id @default(cuid())
+  lotId       String
+  lot         AuctionLot @relation(fields: [lotId], references: [id], onDelete: Cascade)
+  franchiseId String
+  franchise   Franchise  @relation(fields: [franchiseId], references: [id], onDelete: Cascade)
+  amountLakhs Int
+  type        String     @default("NORMAL") // NORMAL | JUMP | RTM_INVOKE | RTM_COUNTER | RTM_MATCH
+  createdAt   DateTime   @default(now())
+
+  @@index([lotId, createdAt])
+}
+
+model ChatMessage {
+  id            String   @id @default(cuid())
+  roomId        String
+  room          Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  senderName    String
+  franchiseCode String?
+  message       String
+  isSystem      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  @@index([roomId, createdAt])
+}
