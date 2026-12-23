@@ -108,11 +108,11 @@ test('AI bidder bids on high-rated superstar within purse and respects highest b
   };
   const bot: FranchiseDTO = {
     id: 'bot1',
-    code: 'MUM',
-    name: 'Mumbai Mavericks',
-    shortName: 'MUM',
-    primaryColor: '#0B63CE',
-    secondaryColor: '#F59E0B',
+    code: 'MI',
+    name: 'Mumbai Indians',
+    shortName: 'MI',
+    primaryColor: '#004BA0',
+    secondaryColor: '#D1AB3E',
     ownerName: 'AI',
     isBot: true,
     botPersonality: 'AGGRESSIVE',
@@ -160,11 +160,11 @@ test('AI bidder bids on high-rated superstar within purse and respects highest b
 test('evaluateFranchise produces valid powerScore and captain', () => {
   const f: FranchiseDTO = {
     id: 'f1',
-    code: 'CHE',
-    name: 'Chennai Monarchs',
-    shortName: 'CHE',
-    primaryColor: '#EAB308',
-    secondaryColor: '#1E3A8A',
+    code: 'CSK',
+    name: 'Chennai Super Kings',
+    shortName: 'CSK',
+    primaryColor: '#F9CD05',
+    secondaryColor: '#004BA0',
     ownerName: 'Tester',
     isBot: false,
     botPersonality: null,

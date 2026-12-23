@@ -125,8 +125,8 @@ export function FranchiseRail({
                     width: `${pctLeft}%`,
                     backgroundColor: isLeading
                       ? '#FBBF24'
-                      : f.primaryColor === '#2E1F47'
-                        ? '#94A3B8'
+                      : f.primaryColor === '#3A225D' || f.primaryColor === '#1B2133'
+                        ? f.secondaryColor
                         : f.primaryColor,
                   }}
                 />

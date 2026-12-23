@@ -239,8 +239,8 @@ export function ResultsView({ room, onPlayAgain }: ResultsViewProps) {
                       style={{
                         width: `${spendPct}%`,
                         backgroundColor:
-                          r.franchise.primaryColor === '#2E1F47'
-                            ? '#F59E0B'
+                          r.franchise.primaryColor === '#3A225D' || r.franchise.primaryColor === '#1B2133'
+                            ? r.franchise.secondaryColor
                             : r.franchise.primaryColor,
                       }}
                     />

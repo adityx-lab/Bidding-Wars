@@ -28,8 +28,11 @@ export function FranchiseCrest({
   const secondary = secondaryColor ?? preset?.secondaryColor ?? '#F59E0B';
   const s = SIZES[size];
 
-  // Contrast-aware label color for bright yellow crests (CHE)
-  const isLightPrimary = primary.toUpperCase() === '#EAB308' || primary.toUpperCase() === '#FACC15';
+  // Contrast-aware label color for bright yellow crests (CSK)
+  const upper = primary.toUpperCase();
+  const isLightPrimary = upper === '#F9CD05' || upper === '#EAB308' || upper === '#FACC15';
+  const label = code.slice(0, 4);
+  const labelScale = label.length >= 4 ? 'text-[7.5px]' : s.text;
 
   return (
     <div
@@ -53,7 +56,7 @@ export function FranchiseCrest({
         <path
           d="M24 2 L43 9 V25 C43 37.5 34.5 45.2 24 50 Z"
           fill="#000000"
-          fillOpacity="0.18"
+          fillOpacity="0.16"
         />
         <path
           d="M24 5.5 L39.5 11.2 V24.8 C39.5 35.1 32.5 41.6 24 45.8 C15.5 41.6 8.5 35.1 8.5 24.8 V11.2 Z"
@@ -63,12 +66,18 @@ export function FranchiseCrest({
         />
       </svg>
       <span
-        className={`absolute font-broadcast font-extrabold tracking-wide leading-none ${s.text} ${
-          isLightPrimary ? 'text-slate-950' : 'text-white'
-        }`}
+        className={`absolute font-broadcast font-extrabold tracking-wide leading-none ${
+          size === 'xs' && label.length >= 4
+            ? 'text-[6px]'
+            : size === 'sm' && label.length >= 4
+              ? 'text-[8px]'
+              : label.length >= 4
+                ? 'text-[10px]'
+                : labelScale
+        } ${isLightPrimary ? 'text-slate-950' : 'text-white'}`}
         style={{ paddingBottom: '2px' }}
       >
-        {code.slice(0, 3)}
+        {label}
       </span>
     </div>
   );

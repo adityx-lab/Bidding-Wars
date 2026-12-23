@@ -4,11 +4,15 @@ export type AuctionSetCode =
   | 'M1'
   | 'M2'
   | 'BA1'
+  | 'BA2'
   | 'WK1'
   | 'AR1'
+  | 'AR2'
   | 'FA1'
+  | 'FA2'
   | 'SP1'
-  | 'UC1';
+  | 'UC1'
+  | 'UC2';
 
 export type RoomStatus =
   | 'LOBBY'
@@ -27,7 +31,7 @@ export type BidType =
   | 'RTM_COUNTER'
   | 'RTM_MATCH';
 
-export type PoolMode = 'QUICK' | 'FULL';
+export type PoolMode = 'QUICK' | 'STANDARD' | 'FULL';
 
 export type BotPersonality =
   | 'AGGRESSIVE'

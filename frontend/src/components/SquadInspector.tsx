@@ -45,7 +45,10 @@ export function SquadInspector({ franchise, settings, onSelectPlayer }: SquadIns
               className="h-full rounded-full transition-all duration-300"
               style={{
                 width: `${spendPct}%`,
-                backgroundColor: franchise.primaryColor === '#2E1F47' ? '#F59E0B' : franchise.primaryColor,
+                backgroundColor:
+                  franchise.primaryColor === '#3A225D' || franchise.primaryColor === '#1B2133'
+                    ? franchise.secondaryColor
+                    : franchise.primaryColor,
               }}
             />
           </div>
